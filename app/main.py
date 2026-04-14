@@ -1,21 +1,26 @@
 """FastAPI application entry point."""
 
+import logging
 import shutil
 import tempfile
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
 from app.chatbot import Chatbot
 from app.config import settings
 from app.knowledge_base import KnowledgeBase
 
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="AI Customer Support Chatbot",
-    description="RAG-powered chatbot that answers questions from your knowledge base.",
-    version="1.0.0",
+    description="RAG-powered chatbot that answers questions from your knowledge base. "
+    "Supports Lark (飞书) and WeChat Work (企业微信) integrations for China deployment.",
+    version="2.0.0",
 )
 
 kb = KnowledgeBase()
@@ -50,13 +55,17 @@ class StatsResponse(BaseModel):
 
 
 # ------------------------------------------------------------------
-# Endpoints
+# Core endpoints
 # ------------------------------------------------------------------
 
 @app.get("/", tags=["Health"])
 def health_check() -> dict:
     """Health check endpoint."""
-    return {"status": "ok", "service": "AI Customer Support Chatbot"}
+    return {
+        "status": "ok",
+        "service": "AI Customer Support Chatbot",
+        "llm_provider": settings.LLM_PROVIDER,
+    }
 
 
 @app.post("/chat", response_model=ChatResponse, tags=["Chat"])
@@ -82,7 +91,6 @@ async def upload_document(file: UploadFile) -> UploadResponse:
     if suffix not in (".pdf", ".txt"):
         raise HTTPException(status_code=400, detail="Only PDF and TXT files are supported.")
 
-    # Save to a temp file, then ingest
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
         shutil.copyfileobj(file.file, tmp)
         tmp_path = tmp.name
@@ -125,6 +133,84 @@ def clear_knowledge_base() -> dict:
     """Delete all documents from the knowledge base."""
     kb.clear()
     return {"message": "Knowledge base cleared."}
+
+
+# ==================================================================
+# Lark / Feishu (飞书) webhook
+# ==================================================================
+
+@app.post("/webhook/lark", tags=["Lark"])
+async def lark_webhook(request: Request) -> dict:
+    """Receive messages from Lark / Feishu bot.
+
+    Handles the url_verification challenge and im.message.receive_v1 events.
+    """
+    body = await request.json()
+
+    # Handle Lark URL verification challenge
+    if body.get("type") == "url_verification":
+        return {"challenge": body.get("challenge", "")}
+
+    from app.integrations.lark_bot import lark_bot
+
+    parsed = lark_bot.parse_event(body)
+    if parsed is None:
+        return {"code": 0, "msg": "ignored"}
+
+    # Use sender's open_id as session id for conversation continuity
+    session_id = f"lark_{parsed['sender_id']}"
+    result = bot.chat(question=parsed["text"], session_id=session_id)
+
+    # Reply in the same conversation
+    lark_bot.reply(parsed["message_id"], result["answer"])
+
+    return {"code": 0, "msg": "ok"}
+
+
+# ==================================================================
+# WeChat Work (企业微信) webhook
+# ==================================================================
+
+@app.get("/webhook/wechat", tags=["WeChat Work"])
+def wechat_verify(
+    msg_signature: str = Query(...),
+    timestamp: str = Query(...),
+    nonce: str = Query(...),
+    echostr: str = Query(...),
+) -> PlainTextResponse:
+    """WeChat Work callback URL verification (GET).
+
+    WeChat sends a GET request on first setup to verify ownership.
+    """
+    from app.integrations.wechat_bot import wechat_bot
+
+    if wechat_bot.verify_signature(settings.WECHAT_TOKEN, timestamp, nonce, msg_signature):
+        return PlainTextResponse(echostr)
+    raise HTTPException(status_code=403, detail="Invalid signature")
+
+
+@app.post("/webhook/wechat", tags=["WeChat Work"])
+async def wechat_webhook(request: Request) -> PlainTextResponse:
+    """Receive messages from WeChat Work.
+
+    Note: In production, the XML body should be decrypted first if
+    EncodingAESKey is configured. This example handles plaintext mode.
+    """
+    xml_body = (await request.body()).decode("utf-8")
+
+    from app.integrations.wechat_bot import wechat_bot
+
+    parsed = wechat_bot.parse_xml_message(xml_body)
+    if parsed is None:
+        return PlainTextResponse("success")
+
+    session_id = f"wechat_{parsed['from_user']}"
+    result = bot.chat(question=parsed["content"], session_id=session_id)
+
+    # Send reply asynchronously via WeChat Work API
+    wechat_bot.send_text(parsed["from_user"], result["answer"])
+
+    return PlainTextResponse("success")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
-"""Core chatbot logic: RAG pipeline with conversation history."""
+"""Core chatbot logic: RAG pipeline with conversation history.
 
-from langchain_anthropic import ChatAnthropic
+Supports multiple LLM providers for both international and China deployment.
+"""
+
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from app.config import settings
@@ -18,17 +21,75 @@ Rules:
 - If the question is unrelated to the available context, politely redirect."""
 
 
+def create_llm() -> BaseChatModel:
+    """Create an LLM instance based on the configured provider.
+
+    Supported providers:
+        - anthropic: Claude (international)
+        - zhipu: GLM-4 (China)
+        - moonshot: Kimi (China)
+        - deepseek: DeepSeek (China)
+        - qwen: Tongyi Qwen (China)
+    """
+    provider = settings.LLM_PROVIDER.lower()
+
+    if provider == "anthropic":
+        from langchain_anthropic import ChatAnthropic
+        return ChatAnthropic(
+            model=settings.ANTHROPIC_MODEL,
+            api_key=settings.ANTHROPIC_API_KEY,
+            max_tokens=settings.MAX_TOKENS,
+            temperature=settings.TEMPERATURE,
+        )
+
+    if provider == "zhipu":
+        from langchain_community.chat_models import ChatZhipuAI
+        return ChatZhipuAI(
+            model=settings.ZHIPU_MODEL,
+            api_key=settings.ZHIPU_API_KEY,
+            temperature=settings.TEMPERATURE,
+        )
+
+    if provider == "moonshot":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(
+            model=settings.MOONSHOT_MODEL,
+            api_key=settings.MOONSHOT_API_KEY,
+            base_url="https://api.moonshot.cn/v1",
+            max_tokens=settings.MAX_TOKENS,
+            temperature=settings.TEMPERATURE,
+        )
+
+    if provider == "deepseek":
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(
+            model=settings.DEEPSEEK_MODEL,
+            api_key=settings.DEEPSEEK_API_KEY,
+            base_url="https://api.deepseek.com",
+            max_tokens=settings.MAX_TOKENS,
+            temperature=settings.TEMPERATURE,
+        )
+
+    if provider == "qwen":
+        from langchain_community.chat_models.tongyi import ChatTongyi
+        return ChatTongyi(
+            model=settings.QWEN_MODEL,
+            dashscope_api_key=settings.QWEN_API_KEY,
+            temperature=settings.TEMPERATURE,
+        )
+
+    raise ValueError(
+        f"Unknown LLM provider: '{provider}'. "
+        "Choose from: anthropic, zhipu, moonshot, deepseek, qwen"
+    )
+
+
 class Chatbot:
     """RAG-based chatbot that retrieves context and generates answers."""
 
     def __init__(self, knowledge_base: KnowledgeBase) -> None:
         self._kb = knowledge_base
-        self._llm = ChatAnthropic(
-            model=settings.MODEL_NAME,
-            api_key=settings.ANTHROPIC_API_KEY,
-            max_tokens=settings.MAX_TOKENS,
-            temperature=settings.TEMPERATURE,
-        )
+        self._llm = create_llm()
         # session_id -> list of message dicts
         self._history: dict[str, list[dict]] = {}
 
