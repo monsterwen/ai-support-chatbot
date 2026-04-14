@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小红书封面</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #1a1a2e;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .card {
+    width: 1080px;
+    height: 1440px;
+    background: linear-gradient(160deg, #0f0c29, #302b63, #24243e);
+    border-radius: 24px;
+    padding: 80px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Animated background blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+  }
+  .blob-1 { width: 500px; height: 500px; background: #667eea; top: -100px; right: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: #f093fb; bottom: 200px; left: -150px; }
+  .blob-3 { width: 300px; height: 300px; background: #4facfe; bottom: -50px; right: 100px; }
+
+  .content { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; }
+
+  /* Header tag */
+  .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #a5b4fc;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 50px;
+    letter-spacing: 2px;
+    width: fit-content;
+  }
+
+  /* Title */
+  .title {
+    color: #fff;
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1.3;
+    margin-top: 50px;
+  }
+  .title .highlight {
+    background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: rgba(255,255,255,0.6);
+    font-size: 32px;
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+
+  /* Flow diagram */
+  .flow {
+    margin-top: auto;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .flow-item {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    min-width: 150px;
+  }
+  .flow-item .icon { font-size: 48px; margin-bottom: 10px; }
+  .flow-item .label { color: #fff; font-size: 24px; font-weight: 700; }
+  .flow-item .desc { color: rgba(255,255,255,0.5); font-size: 18px; margin-top: 4px; }
+
+  .flow-arrow {
+    color: rgba(255,255,255,0.3);
+    font-size: 40px;
+  }
+
+  /* Tech badges */
+  .badges {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .badge.accent {
+    background: rgba(102,126,234,0.25);
+    border-color: rgba(102,126,234,0.4);
+    color: #a5b4fc;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .footer-text {
+    color: rgba(255,255,255,0.4);
+    font-size: 24px;
+  }
+  .github {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.5);
+    font-size: 22px;
+  }
+  .github svg { fill: rgba(255,255,255,0.5); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="content">
+    <div class="tag">🤖 开源项目分享</div>
+
+    <h1 class="title">
+      做了个<span class="highlight"> AI 客服机器人</span><br>
+      丢文档进去<br>
+      就能自动答问题
+    </h1>
+
+    <p class="subtitle">RAG 检索增强生成 · 支持飞书 & 企业微信 · 5 种大模型随意切换</p>
+
+    <div class="badges">
+      <span class="badge accent">Python</span>
+      <span class="badge accent">FastAPI</span>
+      <span class="badge accent">LangChain</span>
+      <span class="badge">DeepSeek</span>
+      <span class="badge">飞书</span>
+      <span class="badge">企业微信</span>
+      <span class="badge">ChromaDB</span>
+    </div>
+
+    <div class="flow">
+      <div class="flow-item">
+        <div class="icon">📄</div>
+        <div class="label">上传文档</div>
+        <div class="desc">PDF / TXT</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <div class="icon">🔍</div>
+        <div class="label">智能检索</div>
+        <div class="desc">向量匹配</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <div class="icon">🧠</div>
+        <div class="label">大模型理解</div>
+        <div class="desc">RAG 增强</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">
+        <div class="icon">💬</div>
+        <div class="label">精准回答</div>
+        <div class="desc">有据可查</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="footer-text">代码已开源 · 适合学习 RAG 入门</span>
+      <span class="github">
+        <svg width="28" height="28" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub 开源
+      </span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
