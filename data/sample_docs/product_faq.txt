@@ -1,0 +1,39 @@
+Acme Corp - Product FAQ
+========================
+
+Q: What is Acme CloudSync?
+A: Acme CloudSync is an enterprise-grade cloud storage and collaboration platform that allows teams to securely store, share, and collaborate on documents in real time. It supports over 100 file formats and integrates with popular productivity tools.
+
+Q: What are the pricing plans?
+A: We offer three plans:
+- Starter: $9/user/month - 100GB storage, basic collaboration
+- Business: $19/user/month - 1TB storage, advanced permissions, audit logs
+- Enterprise: Custom pricing - unlimited storage, SSO, dedicated support, SLA
+
+Q: How do I reset my password?
+A: Go to https://app.acme.com/login, click "Forgot Password", enter your registered email address, and follow the instructions in the reset email. The link expires in 24 hours. If you still have trouble, contact support@acme.com.
+
+Q: Is my data encrypted?
+A: Yes. All data is encrypted at rest using AES-256 and in transit using TLS 1.3. Enterprise customers can also bring their own encryption keys (BYOK).
+
+Q: What is the uptime SLA?
+A: We guarantee 99.95% uptime for Business plans and 99.99% for Enterprise plans. Real-time status is available at status.acme.com.
+
+Q: How do I integrate Acme CloudSync with Slack?
+A: Navigate to Settings > Integrations > Slack, click "Connect", and authorize the Acme app in your Slack workspace. Once connected, you can share files and receive notifications directly in Slack channels.
+
+Q: What file size limits apply?
+A: Starter plans support files up to 2GB each. Business and Enterprise plans support files up to 15GB each. There are no limits on the number of files.
+
+Q: How do I contact support?
+A: You can reach us through:
+- Email: support@acme.com
+- Live chat: available on our website Mon-Fri 9am-6pm EST
+- Phone: 1-800-ACME-HELP (Enterprise plans only)
+- Knowledge base: help.acme.com
+
+Q: Can I export my data?
+A: Yes, you can export all your data at any time from Settings > Account > Data Export. Exports are provided as a ZIP file and typically complete within 24 hours depending on data volume.
+
+Q: Do you support mobile devices?
+A: Yes, Acme CloudSync has native apps for iOS (14+) and Android (11+). All core features are available on mobile, including offline file access.
